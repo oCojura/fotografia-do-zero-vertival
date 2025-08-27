@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fotografia do Zero | Um Guia Interativo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f5f5f4; /* stone-100 */
+            color: #292524; /* stone-800 */
+        }
+        .content-section {
+            display: none;
+        }
+        .content-section.active {
+            display: block;
+        }
+        .nav-link {
+            transition: all 0.2s ease-in-out;
+        }
+        .nav-link.active {
+            background-color: #a16207; /* yellow-700 */
+            color: white;
+            font-weight: 600;
+        }
+        .card {
+            background-color: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .interactive-canvas {
+            cursor: grab;
+            touch-action: none;
+        }
+        .interactive-canvas:active {
+            cursor: grabbing;
+        }
+        .quiz-option {
+            transition: background-color 0.2s;
+        }
+        .quiz-option:hover {
+            background-color: #fefce8; /* yellow-50 */
+        }
+        .quiz-option.correct {
+            background-color: #d9f99d; /* lime-200 */
+            border-color: #4d7c0f; /* lime-700 */
+        }
+        .quiz-option.incorrect {
+            background-color: #fecaca; /* red-200 */
+            border-color: #b91c1c; /* red-700 */
+        }
+        .progress-bar-bg {
+            background-color: #44403c; /* stone-700 */
+        }
+        .progress-bar-fill {
+            background-color: #facc15; /* yellow-400 */
+            transition: width 0.5s ease-in-out;
+        }
+        .badge {
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+        }
+        /* Mobile menu transition */
+        #mobile-menu {
+            transition: transform 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="relative min-h-screen md:flex">
+        <!-- Mobile Menu Button -->
+        <div class="md:hidden flex justify-between items-center bg-stone-800 text-white p-4">
+            <h1 class="text-xl font-bold text-yellow-300">Fotografia do Zero</h1>
+            <button id="mobile-menu-button" class="p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-inset focus:ring-yellow-400">
+                <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Sidebar -->
+        <aside id="mobile-menu" class="bg-stone-800 text-white w-72 p-6 fixed inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0 transition-transform duration-300 ease-in-out z-30">
+            <h1 class="text-2xl font-bold mb-4 text-yellow-300">Fotografia do Zero</h1>
+            
+            <div class="mb-6">
+                <span class="text-sm text-stone-400">Seu Progresso:</span>
+                <div class="w-full progress-bar-bg rounded-full h-2.5 mt-1">
+                    <div id="progress-bar" class="progress-bar-fill h-2.5 rounded-full" style="width: 0%"></div>
+                </div>
+                <div id="badge-container" class="flex space-x-2 mt-2">
+                    <span id="badge-fundamentos" title="Fundamentos Concluídos" class="badge opacity-20 text-xl">🏆</span>
+                    <span id="badge-composicao" title="Composição Concluída" class="badge opacity-20 text-xl">🎨</span>
+                    <span id="badge-avancado" title="Tópicos Avançados Concluídos" class="badge opacity-20 text-xl">💡</span>
+                </div>
+            </div>
+
+            <nav id="main-nav">
+                <ul class="space-y-2">
+                    <li><a href="#inicio" class="nav-link block p-3 rounded-lg">Início</a></li>
+                    <li class="pt-2"><span class="px-3 text-xs font-bold uppercase text-stone-400">Fundamentos</span></li>
+                    <li><a href="#capitulo-1" class="nav-link block p-3 rounded-lg" data-chapter="1">Cap. 1: O Triângulo de Exposição</a></li>
+                    <li><a href="#capitulo-2" class="nav-link block p-3 rounded-lg" data-chapter="2">Cap. 2: Abertura do Diafragma</a></li>
+                    <li><a href="#capitulo-3" class="nav-link block p-3 rounded-lg" data-chapter="3">Cap. 3: Velocidade do Obturador</a></li>
+                    <li><a href="#capitulo-4" class="nav-link block p-3 rounded-lg" data-chapter="4">Cap. 4: ISO</a></li>
+                    <li class="pt-2"><span class="px-3 text-xs font-bold uppercase text-stone-400">Lentes e Composição</span></li>
+                    <li><a href="#capitulo-5" class="nav-link block p-3 rounded-lg" data-chapter="5">Cap. 5: Distância Focal</a></li>
+                    <li><a href="#capitulo-6" class="nav-link block p-3 rounded-lg" data-chapter="6">Cap. 6: Regra dos Terços</a></li>
+                    <li class="pt-2"><span class="px-3 text-xs font-bold uppercase text-stone-400">Equipamento</span></li>
+                    <li><a href="#capitulo-7" class="nav-link block p-3 rounded-lg" data-chapter="7">Cap. 7: Entendendo Sua Câmera</a></li>
+                    <li class="pt-2"><span class="px-3 text-xs font-bold uppercase text-stone-400">Tópicos Avançados</span></li>
+                    <li><a href="#capitulo-8" class="nav-link block p-3 rounded-lg" data-chapter="8">Cap. 8: Dominando a Luz</a></li>
+                    <li><a href="#capitulo-9" class="nav-link block p-3 rounded-lg" data-chapter="9">Cap. 9: Edição e Pós-processamento</a></li>
+                    <li class="pt-2"><span class="px-3 text-xs font-bold uppercase text-stone-400">Recursos</span></li>
+                    <li><a href="#recursos" class="nav-link block p-3 rounded-lg">Hub de Recursos</a></li>
+                    <li><a href="#desafios" class="nav-link block p-3 rounded-lg">Desafios Práticos</a></li>
+                    <li><a href="#quiz" class="nav-link block p-3 rounded-lg">Quiz Interativo</a></li>
+                    <li><a href="#galeria" class="nav-link block p-3 rounded-lg">Galeria da Comunidade</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="flex-1 p-6 md:p-10 overflow-y-auto">
+            
+            <section id="inicio" class="content-section">
+                <div class="card">
+                    <h2 class="text-3xl font-bold text-yellow-800 mb-4">Bem-vindo ao Fotografia do Zero!</h2>
+                    <p class="text-lg mb-4">"Entenda a luz, domine sua câmera, crie imagens incríveis."</p>
+                    <p class="mb-4">Este guia foi criado para ensinar os pilares da fotografia de forma visual e interativa. Em vez de decorar regras, você vai "brincar" com os conceitos de abertura, velocidade e ISO para construir uma intuição sólida sobre como sua câmera funciona e como usar seus controles para criar as fotos que você imagina.</p>
+                </div>
+            </section>
+
+            <section id="capitulo-1" class="content-section">
+                <h2 class="text-3xl font-bold text-yellow-800 mb-6">Capítulo 1: O Triângulo de Exposição</h2>
+                <div class="card space-y-4">
+                    <h3 class="text-xl font-bold">O Coração da Fotografia</h3>
+                    <p>Toda fotografia é sobre capturar luz. A <strong>exposição</strong> é simplesmente a quantidade de luz que chega ao sensor da sua câmera. Se for pouca luz, a foto fica escura (subexposta). Se for muita, fica clara demais (superexposta).</p>
+                    <p>Você controla essa quantidade de luz através de três pilares: <strong>Abertura, Velocidade do Obturador e ISO</strong>. Eles formam o chamado "Triângulo de Exposição". A chave é que eles se equilibram: se você muda um, precisa ajustar um dos outros para manter a mesma exposição.</p>
+                    <h3 class="text-xl font-bold">Interatividade: O Balanço da Luz</h3>
+                    <p>Use os controles deslizantes para ajustar os três pilares. O seu objetivo é manter o medidor de exposição no centro (em "0"). Observe como, para aumentar a Abertura, você precisa diminuir a Velocidade ou o ISO para compensar.</p>
+                    <canvas id="exposure-triangle-canvas" class="w-full h-48 mt-2 bg-white rounded"></canvas>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-2">
+                        <div><label for="exp-aperture">Abertura (f/):</label><input type="range" id="exp-aperture" min="1" max="8" value="4" step="1" class="w-full"></div>
+                        <div><label for="exp-shutter">Velocidade (1/s):</label><input type="range" id="exp-shutter" min="1" max="8" value="4" step="1" class="w-full"></div>
+                        <div><label for="exp-iso">ISO:</label><input type="range" id="exp-iso" min="1" max="8" value="4" step="1" class="w-full"></div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="capitulo-2" class="content-section">
+                <h2 class="text-3xl font-bold text-yellow-800 mb-6">Capítulo 2: Abertura do Diafragma (A Pupila da Lente)</h2>
+                <div class="card space-y-4">
+                    <h3 class="text-xl font-bold">O Que é Abertura?</h3>
+                    <p>A <strong>abertura</strong> é um orifício dentro da sua lente (o diafragma) que controla a quantidade de luz que passa. Ela é medida em "números f" (ex: f/1.8, f/4, f/16). Aqui está a parte confusa que você precisa memorizar: <strong>quanto menor o número f, maior a abertura</strong> (mais luz entra).</p>
+                    <h3 class="text-xl font-bold">O Efeito Criativo: Profundidade de Campo</h3>
+                    <p>Além da luz, a abertura tem um efeito criativo poderoso: ela controla a <strong>profundidade de campo</strong>, ou seja, o quão focado ou desfocado está o fundo da sua foto.</p>
+                    <ul class="list-disc list-inside">
+                        <li><strong>Abertura grande (número f/ baixo, ex: f/1.8):</strong> Pouca profundidade de campo. O fundo fica muito desfocado. Ideal para retratos.</li>
+                        <li><strong>Abertura pequena (número f/ alto, ex: f/16):</strong> Muita profundidade de campo. Tudo fica nítido, do primeiro plano ao fundo. Ideal para paisagens.</li>
+                    </ul>
+                    <h3 class="text-xl font-bold">Interatividade: Desfoque o Fundo</h3>
+                    <p>Use o controle deslizante para mudar a abertura (número f/). Observe como o fundo fica mais ou menos desfocado, enquanto o bloco laranja se mantém nítido.</p>
+                    <canvas id="aperture-canvas" class="w-full h-64 mt-2 bg-white rounded"></canvas>
+                    <div class="mt-2">
+                        <label for="aperture-slider">Abertura: <span id="aperture-value">f/4.0</span></label>
+                        <input type="range" id="aperture-slider" min="1" max="5" value="2" step="1" class="w-full">
+                    </div>
+                    <div class="text-center mt-4"><a href="#desafios" data-challenge="desafio-abertura" class="go-to-challenge bg-yellow-700 text-white px-4 py-2 rounded-lg hover:bg-yellow-800 transition">Praticar com um Desafio</a></div>
+                </div>
+            </section>
+
+            <section id="capitulo-3" class="content-section">
+                <h2 class="text-3xl font-bold text-yellow-800 mb-6">Capítulo 3: Velocidade do Obturador (O Guardião do Tempo)</h2>
+                <div class="card space-y-4">
+                    <h3 class="text-xl font-bold">O Que é a Velocidade do Obturador?</h3>
+                    <p>O <strong>obturador</strong> é uma cortina na frente do sensor da câmera. A <strong>velocidade do obturador</strong> é o tempo que essa cortina fica aberta, permitindo que a luz atinja o sensor. É medida em segundos ou frações de segundo (ex: 1/1000s, 1/60s, 2s).</p>
+                    <h3 class="text-xl font-bold">O Efeito Criativo: Congelar ou Borrar o Movimento</h3>
+                    <p>A velocidade do obturador é sua ferramenta para controlar o movimento na foto.</p>
+                    <ul class="list-disc list-inside">
+                        <li><strong>Velocidade alta (ex: 1/1000s):</strong> O obturador abre e fecha muito rápido, <strong>congelando</strong> o movimento. Ideal para esportes, pássaros voando.</li>
+                        <li><strong>Velocidade baixa (ex: 1/15s ou mais lento):</strong> O obturador fica aberto por mais tempo, criando um <strong>borrão de movimento</strong> (motion blur). Ideal para criar rastros de luz de carros à noite ou o efeito "véu de noiva" em cachoeiras.</li>
+                    </ul>
+                    <h3 class="text-xl font-bold">Interatividade: Controle o Movimento</h3>
+                    <p>Use o controle para alterar a velocidade do obturador e veja o efeito em um ventilador em movimento.</p>
+                    <canvas id="shutter-canvas" class="w-full h-64 mt-2 bg-white rounded"></canvas>
+                    <div class="mt-2">
+                        <label for="shutter-slider">Velocidade do Obturador: <span id="shutter-value">1/125s</span></label>
+                        <input type="range" id="shutter-slider" min="0" max="4" value="2" step="1" class="w-full">
+                    </div>
+                    <div class="text-center mt-4"><a href="#desafios" data-challenge="desafio-velocidade" class="go-to-challenge bg-yellow-700 text-white px-4 py-2 rounded-lg hover:bg-yellow-800 transition">Praticar com um Desafio</a></div>
+                </div>
+            </section>
+            
+            <section id="capitulo-4" class="content-section">
+                <h2 class="text-3xl font-bold text-yellow-800 mb-6">Capítulo 4: ISO (A Sensibilidade Artificial)</h2>
+                <div class="card space-y-4">
+                    <h3 class="text-xl font-bold">O Que é ISO?</h3>
+                    <p>O <strong>ISO</strong> mede a sensibilidade do sensor da sua câmera à luz. É um ajuste digital que "amplifica" o sinal de luz capturado. Diferente da Abertura e Velocidade, o ISO não altera a quantidade de luz que entra na câmera, mas sim como o sensor reage a essa luz.</p>
+                    <h3 class="text-xl font-bold">O Custo do ISO: Ruído</h3>
+                    <p>Aumentar o ISO é ótimo para fotografar em ambientes escuros sem precisar de um tripé. No entanto, essa amplificação tem um custo: ela também amplifica imperfeições, criando o que chamamos de <strong>ruído</strong> ou "grão" na imagem, que diminui a qualidade e a nitidez.</p>
+                    <ul class="list-disc list-inside">
+                        <li><strong>ISO baixo (ex: 100, 200):</strong> Menor sensibilidade, máxima qualidade de imagem, sem ruído. Use sempre que houver luz suficiente.</li>
+                        <li><strong>ISO alto (ex: 3200, 6400):</strong> Maior sensibilidade, permite fotografar no escuro, mas introduz ruído na imagem. Use como último recurso.</li>
+                    </ul>
+                    <h3 class="text-xl font-bold">Interatividade: Veja o Ruído</h3>
+                    <p>Use o controle para aumentar o ISO. Observe como a imagem fica mais clara, mas também como o ruído (pontinhos) começa a aparecer e degradar a qualidade.</p>
+                    <canvas id="iso-canvas" class="w-full h-64 mt-2 bg-gray-200 rounded"></canvas>
+                    <div class="mt-2">
+                        <label for="iso-slider">ISO: <span id="iso-value">100</span></label>
+                        <input type="range" id="iso-slider" min="0" max="5" value="0" step="1" class="w-full">
+                    </div>
+                    <div class="text-center mt-4"><a href="#desafios" data-challenge="desafio-iso" class="go-to-challenge bg-yellow-700 text-white px-4 py-2 rounded-lg hover:bg-yellow-800 transition">Praticar com um Desafio</a></div>
+                </div>
+            </section>
+
+            <section id="capitulo-5" class="content-section">
+                <h2 class="text-3xl font-bold text-yellow-800 mb-6">Capítulo 5: Distância Focal</h2>
+                <div class="card space-y-4">
+                    <h3 class="text-xl font-bold">O "Zoom" da Lente</h3>
+                    <p>A <strong>distância focal</strong>, medida em milímetros (mm), determina o ângulo de visão da sua lente e o quão "próximo" o assunto parece estar. Lentes com distância focal pequena (ex: 18mm) são chamadas de <strong>grande-angulares</strong>, enquanto as com distância focal grande (ex: 200mm) são <strong>teleobjetivas</strong>.</p>
+                    <h3 class="text-xl font-bold">Interatividade: Mude sua Perspectiva</h3>
+                    <p>Use o controle para alterar a distância focal. Observe como a cena é "comprimida" e o campo de visão muda.</p>
+                    <canvas id="focal-length-canvas" class="w-full h-64 mt-2 bg-white rounded"></canvas>
+                    <div class="mt-2">
+                        <label for="focal-slider">Distância Focal: <span id="focal-value">50mm</span></label>
+                        <input type="range" id="focal-slider" min="0" max="4" value="2" step="1" class="w-full">
+                    </div>
+                </div>
+            </section>
+            
+            <section id="capitulo-6" class="content-section">
+                <h2 class="text-3xl font-bold text-yellow-800 mb-6">Capítulo 6: Composição - A Regra dos Terços</h2>
+                <div class="card space-y-4">
+                    <h3 class="text-xl font-bold">Organizando a Cena</h3>
+                    <p>A <strong>Regra dos Terços</strong> é a diretriz de composição mais fundamental. Imagine dividir sua imagem com duas linhas horizontais e duas verticais, criando nove retângulos e quatro pontos de interseção. A ideia é posicionar os elementos mais importantes da sua cena ao longo dessas linhas ou, idealmente, nos pontos de interseção.</p>
+                    <h3 class="text-xl font-bold">Interatividade: Enquadre a Foto</h3>
+                    <p>Clique no botão para ativar e desativar a grade da Regra dos Terços sobre a imagem. Veja como o assunto principal (a flor) está posicionado em um dos pontos de interseção, criando uma imagem mais dinâmica e agradável.</p>
+                    <div class="relative">
+                        <img id="composition-img" src="https://picsum.photos/id/1062/600/400" class="w-full h-auto rounded" alt="Paisagem para composição">
+                        <canvas id="thirds-canvas" class="absolute top-0 left-0 w-full h-full"></canvas>
+                    </div>
+                    <div class="text-center mt-4">
+                        <button id="toggle-thirds-grid" class="bg-yellow-700 text-white px-4 py-2 rounded-lg hover:bg-yellow-800 transition">Mostrar/Ocultar Grade</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="capitulo-7" class="content-section">
+                <h2 class="text-3xl font-bold text-yellow-800 mb-6">Capítulo 7: Entendendo Sua Câmera</h2>
+                <div class="card space-y-6">
+                    <div>
+                        <h3 class="text-xl font-bold">Megapixels (MP)</h3>
+                        <p>Refere-se à resolução da imagem, ou seja, quantos milhões de pixels a câmera pode capturar. Mais megapixels permitem impressões maiores e mais liberdade para cortar a foto sem perder detalhes. No entanto, a qualidade da imagem depende muito mais do tamanho do sensor e da qualidade da lente.</p>
+                        <img src="https://picsum.photos/id/1084/600/300" class="w-full h-auto rounded mt-2" alt="Foto macro de flor mostrando alta resolução">
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold">Tamanho do Sensor</h3>
+                        <p>O sensor é o "filme digital" da câmera. Sensores maiores (como Full-Frame) capturam mais luz, o que resulta em melhor performance em ambientes escuros (menos ruído) e maior capacidade de desfocar o fundo. Sensores menores (como APS-C ou Micro Four Thirds) são mais comuns em câmeras de entrada e de viagem.</p>
+                        <img src="https://placehold.co/600x300/fb923c/1c1917?text=Diagrama+de+Sensores" class="w-full h-auto rounded mt-2" alt="Diagrama comparando tamanhos de sensor de câmera: Full-Frame, APS-C, e Micro Four Thirds">
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold">Modos de Fotografia</h3>
+                        <p>O seletor de modos da sua câmera oferece atalhos para diferentes situações:</p>
+                        <ul class="list-disc list-inside mt-2">
+                            <li><strong>M (Manual):</strong> Você controla tudo: abertura, velocidade e ISO.</li>
+                            <li><strong>A ou Av (Prioridade de Abertura):</strong> Você escolhe a abertura (para controlar o desfoque) e a câmera ajusta a velocidade.</li>
+                            <li><strong>S ou Tv (Prioridade de Velocidade):</strong> Você escolhe a velocidade (para controlar o movimento) e a câmera ajusta a abertura.</li>
+                            <li><strong>P (Programado):</strong> A câmera escolhe a abertura e a velocidade, mas você pode ajustá-las.</li>
+                            <li><strong>Auto (Automático):</strong> A câmera toma todas as decisões por você.</li>
+                        </ul>
+                        <img src="https://picsum.photos/id/250/600/300" class="w-full h-auto rounded mt-2" alt="Foto de uma câmera mostrando o seletor de modos">
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold">FPS (Quadros por Segundo) em Vídeo</h3>
+                        <p>Refere-se a quantas imagens a câmera grava por segundo para criar um vídeo. Diferentes taxas criam sensações diferentes:</p>
+                         <ul class="list-disc list-inside mt-2">
+                            <li><strong>24 FPS:</strong> O padrão do cinema, cria um visual mais "cinematográfico".</li>
+                            <li><strong>30 FPS:</strong> Padrão para TV e vídeos online, parece mais "real".</li>
+                            <li><strong>60 / 120 FPS:</strong> Usado para criar vídeos em câmera lenta (slow motion), pois você tem mais quadros para desacelerar na edição.</li>
+                        </ul>
+                        <img src="https://picsum.photos/id/1079/600/300" class="w-full h-auto rounded mt-2" alt="Foto de um corredor para ilustrar congelamento de movimento em alta velocidade (FPS)">
+                    </div>
+                </div>
+            </section>
+
+            <section id="capitulo-8" class="content-section">
+                <h2 class="text-3xl font-bold text-yellow-800 mb-6">Capítulo 8: Dominando a Luz</h2>
+                <div class="card space-y-6">
+                    <div>
+                        <h3 class="text-xl font-bold">Qualidade da Luz: Dura vs. Suave</h3>
+                        <p>A característica mais importante da luz não é sua quantidade, mas sua qualidade. A diferença entre uma foto profissional e uma amadora muitas vezes está no controle da luz.</p>
+                        <ul class="list-disc list-inside mt-2">
+                            <li><strong>Luz Dura:</strong> Criada por uma fonte de luz pequena e distante (como o sol do meio-dia). Gera sombras fortes, escuras e com bordas bem definidas. Aumenta o contraste e a textura.</li>
+                            <li><strong>Luz Suave:</strong> Criada por uma fonte de luz grande e próxima (como um dia nublado ou uma janela grande). Gera sombras claras, suaves e com transições graduais. É mais agradável para retratos.</li>
+                        </ul>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <img src="https://picsum.photos/id/1011/600/400" class="w-full h-auto rounded" alt="Retrato com luz dura e sombras marcadas">
+                            <p class="text-center text-sm mt-1">Exemplo de Luz Dura</p>
+                        </div>
+                        <div>
+                            <img src="https://picsum.photos/id/1012/600/400" class="w-full h-auto rounded" alt="Retrato com luz suave e sombras difusas">
+                            <p class="text-center text-sm mt-1">Exemplo de Luz Suave</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="capitulo-9" class="content-section">
+                <h2 class="text-3xl font-bold text-yellow-800 mb-6">Capítulo 9: Edição e Pós-processamento</h2>
+                <div class="card space-y-4">
+                     <h3 class="text-xl font-bold">O Que é RAW vs. JPEG?</h3>
+                    <p>Sua câmera pode salvar fotos em diferentes formatos. Os mais comuns são JPEG e RAW.</p>
+                    <ul class="list-disc list-inside mt-2">
+                        <li><strong>JPEG:</strong> É um arquivo processado e comprimido pela própria câmera. É como um "bolo pronto": prático, pequeno e pronto para compartilhar.</li>
+                        <li><strong>RAW:</strong> É o "negativo digital", contendo todos os dados brutos capturados pelo sensor, sem processamento. É como ter todos os "ingredientes do bolo" separados, te dando máxima flexibilidade para editar a foto depois no computador.</li>
+                    </ul>
+                    <h3 class="text-xl font-bold">Interatividade: Ajustes Básicos de Edição</h3>
+                    <p>Use os controles para simular ajustes básicos de pós-processamento em uma foto. Veja como pequenas mudanças podem ter um grande impacto.</p>
+                    <canvas id="editing-canvas" class="w-full h-64 mt-2 bg-gray-200 rounded"></canvas>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-2">
+                        <div><label for="edit-exposure">Exposição:</label><input type="range" id="edit-exposure" min="-50" max="50" value="0" class="w-full"></div>
+                        <div><label for="edit-contrast">Contraste:</label><input type="range" id="edit-contrast" min="-50" max="50" value="0" class="w-full"></div>
+                        <div><label for="edit-saturation">Saturação:</label><input type="range" id="edit-saturation" min="-50" max="50" value="0" class="w-full"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="recursos" class="content-section">
+                <h2 class="text-3xl font-bold text-yellow-800 mb-6">Hub de Recursos</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <a href="#desafios" class="card block hover:border-yellow-700 border-2 border-transparent transition">
+                        <h3 class="text-xl font-bold mb-2">Desafios Práticos</h3>
+                        <p>Coloque a teoria em prática com tarefas fotográficas para fazer em casa ou ao ar livre.</p>
+                    </a>
+                    <a href="https://www.camerasim.com/camerasim3d" target="_blank" rel="noopener noreferrer" class="card block hover:border-yellow-700 border-2 border-transparent transition">
+                        <h3 class="text-xl font-bold mb-2">Simulador de Câmera 3D</h3>
+                        <p>Pratique o balanço do triângulo de exposição em uma câmera virtual completa e realista.</p>
+                    </a>
+                    <a href="#quiz" class="card block hover:border-yellow-700 border-2 border-transparent transition">
+                        <h3 class="text-xl font-bold mb-2">Quiz Interativo</h3>
+                        <p>Teste seus conhecimentos sobre os fundamentos da fotografia com um quiz rápido.</p>
+                    </a>
+                    <div class="card">
+                        <h3 class="text-xl font-bold mb-2">Videoaulas Recomendadas</h3>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li><a href="https://www.youtube.com/watch?v=c_s8iB2aI-A" target="_blank" rel="noopener noreferrer" class="text-yellow-800 hover:underline">O Guia DEFINITIVO do Modo Manual</a></li>
+                            <li><a href="https://www.youtube.com/watch?v=8g4gQd-bCtI" target="_blank" rel="noopener noreferrer" class="text-yellow-800 hover:underline">Aprenda a REGRA DOS TERÇOS</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section id="desafios" class="content-section">
+                <h2 class="text-3xl font-bold text-yellow-800 mb-6">Desafios Práticos</h2>
+                <div id="desafio-abertura" class="card mb-6">
+                    <h3 class="text-xl font-bold mb-3">Desafio: Retrato Desfocado</h3>
+                    <p>Coloque sua câmera no modo "Prioridade de Abertura" (A ou Av). Use o menor número f/ que sua lente permitir. Fotografe uma pessoa ou objeto, focando nos olhos, e tente deixar o fundo o mais desfocado possível.</p>
+                </div>
+                <div id="desafio-velocidade" class="card mb-6">
+                    <h3 class="text-xl font-bold mb-3">Desafio: Congelando a Água</h3>
+                    <p>Encontre uma torneira ou fonte. Coloque sua câmera no modo "Prioridade de Velocidade" (S ou Tv). Use uma velocidade alta (1/500s ou mais rápido) e tente capturar as gotas de água perfeitamente congeladas no ar.</p>
+                </div>
+                <div id="desafio-iso" class="card mb-6">
+                    <h3 class="text-xl font-bold mb-3">Desafio: Foto Noturna sem Flash</h3>
+                    <p>À noite, em um ambiente interno com pouca luz, tente fotografar um objeto sem usar o flash. Comece com o ISO em 100 e vá aumentando até conseguir uma foto clara. Compare o ruído entre a foto com ISO baixo e a com ISO alto.</p>
+                </div>
+                <div id="desafio-motion-blur" class="card mb-6">
+                    <h3 class="text-xl font-bold mb-3">Desafio: Motion Blur Criativo</h3>
+                    <p>Encontre uma rua movimentada à noite. Com a câmera em um tripé ou superfície estável, coloque no modo "Prioridade de Velocidade" (S ou Tv) e use uma velocidade baixa (1 segundo ou mais). Tente transformar os faróis dos carros em rastros de luz.</p>
+                </div>
+                <div id="desafio-composicao" class="card mb-6">
+                    <h3 class="text-xl font-bold mb-3">Desafio: Praticando a Composição</h3>
+                    <p>Vá para um parque ou praça. Fotografe três cenas diferentes (uma pessoa, uma árvore, um banco) posicionando o elemento principal intencionalmente em um dos quatro pontos de interseção da Regra dos Terços.</p>
+                </div>
+            </section>
+
+            <section id="quiz" class="content-section">
+                <h2 class="text-3xl font-bold text-yellow-800 mb-6">Quiz Interativo</h2>
+                <div id="quiz-container" class="card space-y-6"></div>
+                <div class="mt-6 text-center">
+                    <button id="reset-quiz-btn" class="bg-yellow-700 text-white px-6 py-2 rounded-lg hover:bg-yellow-800 transition hidden">Refazer Quiz</button>
+                </div>
+            </section>
+
+            <section id="galeria" class="content-section">
+                <h2 class="text-3xl font-bold text-yellow-800 mb-6">Galeria da Comunidade</h2>
+                <div class="card">
+                    <p class="mb-4">Veja as fotos incríveis que outros alunos enviaram ao completar os desafios práticos! Envie a sua também (funcionalidade em breve).</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div class="space-y-2">
+                            <img src="https://picsum.photos/id/1027/400/300" class="w-full h-auto rounded" alt="Foto de retrato com fundo desfocado">
+                            <p class="text-sm"><strong>Desafio:</strong> Retrato Desfocado<br><strong>Autor:</strong> Ana S. | ❤️ 12</p>
+                        </div>
+                        <div class="space-y-2">
+                            <img src="https://picsum.photos/id/1050/400/300" class="w-full h-auto rounded" alt="Foto de cachoeira com efeito véu de noiva">
+                            <p class="text-sm"><strong>Desafio:</strong> Motion Blur Criativo<br><strong>Autor:</strong> Carlos P. | ❤️ 25</p>
+                        </div>
+                        <div class="space-y-2">
+                            <img src="https://picsum.photos/id/237/400/300" class="w-full h-auto rounded" alt="Foto de cachorro congelado no ar">
+                            <p class="text-sm"><strong>Desafio:</strong> Congelando a Água (ou o pulo!)<br><strong>Autor:</strong> Maria L. | ❤️ 18</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const navLinks = document.querySelectorAll('#main-nav a');
+            const contentSections = document.querySelectorAll('.content-section');
+            const challengeLinks = document.querySelectorAll('.go-to-challenge');
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('-translate-x-full');
+            });
+
+            const initializedCanvases = new Set();
+            function initializeCanvas(canvasId) {
+                if (!canvasId || initializedCanvases.has(canvasId)) return;
+                
+                const canvas = document.getElementById(canvasId);
+                if (canvas && canvas.clientWidth > 0) {
+                    const initializer = canvasInitializers[canvasId];
+                    if (initializer) {
+                        const ctx = canvas.getContext('2d');
+                        canvas.width = canvas.clientWidth;
+                        canvas.height = canvas.clientHeight;
+                        initializer(canvas, ctx);
+                        initializedCanvases.add(canvasId);
+                    }
+                }
+            }
+
+            const chapterCompletion = new Set();
+            const totalChapters = 9;
+
+            function updateProgress() {
+                const completedCount = chapterCompletion.size;
+                const progress = (completedCount / totalChapters) * 100;
+                document.getElementById('progress-bar').style.width = `${progress}%`;
+
+                if (chapterCompletion.has('4')) {
+                    document.getElementById('badge-fundamentos').classList.remove('opacity-20');
+                }
+                if (chapterCompletion.has('7')) {
+                    document.getElementById('badge-composicao').classList.remove('opacity-20');
+                }
+                if (chapterCompletion.has('9')) {
+                    document.getElementById('badge-avancado').classList.remove('opacity-20');
+                }
+            }
+
+            function updateContent(hash) {
+                if (!hash || hash === '#') hash = '#inicio';
+                
+                contentSections.forEach(s => {
+                    const isActive = '#' + s.id === hash;
+                    s.classList.toggle('active', isActive);
+                    if (isActive) {
+                        s.querySelectorAll('canvas').forEach(canvas => initializeCanvas(canvas.id));
+                    }
+                });
+
+                navLinks.forEach(l => {
+                    const isActive = l.getAttribute('href') === hash;
+                    l.classList.toggle('active', isActive);
+                    if (isActive && l.dataset.chapter) {
+                        chapterCompletion.add(l.dataset.chapter);
+                        updateProgress();
+                    }
+                });
+                window.scrollTo(0, 0);
+
+                if (hash === '#desafios') {
+                    const targetChallengeId = sessionStorage.getItem('targetChallenge');
+                    if(targetChallengeId) {
+                        const targetElement = document.getElementById(targetChallengeId);
+                        if(targetElement) {
+                            targetElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            targetElement.classList.add('ring-2', 'ring-yellow-500', 'ring-offset-2');
+                            setTimeout(() => targetElement.classList.remove('ring-2', 'ring-yellow-500', 'ring-offset-2'), 2500);
+                        }
+                        sessionStorage.removeItem('targetChallenge');
+                    }
+                }
+                mobileMenu.classList.add('-translate-x-full');
+            }
+            
+            challengeLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    sessionStorage.setItem('targetChallenge', this.dataset.challenge);
+                    const targetHash = this.getAttribute('href');
+                    history.pushState(null, null, targetHash);
+                    updateContent(targetHash);
+                });
+            });
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const targetHash = this.getAttribute('href');
+                    if (window.location.hash !== targetHash) history.pushState(null, null, targetHash);
+                    updateContent(targetHash);
+                });
+            });
+
+            window.addEventListener('popstate', () => updateContent(window.location.hash));
+            
+            const canvasInitializers = {
+                'exposure-triangle-canvas': (canvas, ctx) => {
+                    const apertureSlider = document.getElementById('exp-aperture');
+                    const shutterSlider = document.getElementById('exp-shutter');
+                    const isoSlider = document.getElementById('exp-iso');
+
+                    function draw() {
+                        const w = canvas.width, h = canvas.height;
+                        const apertureLight = 9 - parseInt(apertureSlider.value);
+                        const shutterLight = 9 - parseInt(shutterSlider.value);
+                        const isoLight = parseInt(isoSlider.value);
+
+                        const balancePoint = 14;
+                        const totalExposure = apertureLight + shutterLight + isoLight;
+                        const exposureValue = totalExposure - balancePoint;
+
+                        ctx.clearRect(0, 0, w, h);
+                        
+                        ctx.fillStyle = '#e5e7eb';
+                        ctx.fillRect(50, h/2 - 5, w - 100, 10);
+                        ctx.fillStyle = 'black';
+                        const meterRange = 8;
+                        const step = (w - 100) / (meterRange * 2);
+                        for(let i = -meterRange; i <= meterRange; i++) {
+                            const x = w/2 + i * step;
+                            ctx.fillRect(x, h/2 - 15, 2, 30);
+                        }
+                        ctx.fillText('0', w/2 - 3, h/2 + 30);
+                        ctx.fillText('-2', w/2 - step*8 - 5, h/2 + 30);
+                        ctx.fillText('+2', w/2 + step*8 - 5, h/2 + 30);
+
+                        const indicatorX = w/2 + exposureValue * step;
+                        ctx.fillStyle = '#a16207';
+                        ctx.beginPath();
+                        ctx.moveTo(indicatorX, h/2 - 25);
+                        ctx.lineTo(indicatorX - 5, h/2 - 35);
+                        ctx.lineTo(indicatorX + 5, h/2 - 35);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                    apertureSlider.addEventListener('input', draw);
+                    shutterSlider.addEventListener('input', draw);
+                    isoSlider.addEventListener('input', draw);
+                    draw();
+                },
+                'aperture-canvas': (canvas, ctx) => {
+                    const slider = document.getElementById('aperture-slider');
+                    const valueLabel = document.getElementById('aperture-value');
+                    const fStops = ["f/1.8", "f/4.0", "f/8.0", "f/11.0", "f/16.0", "f/22.0"];
+                    
+                    const image = new Image();
+                    image.crossOrigin = "Anonymous";
+                    image.src = 'https://placehold.co/600x400/a3a3a3/737373?text=Fundo';
+
+                    function draw() {
+                        if (!image.complete || image.naturalWidth === 0) return;
+
+                        const w = canvas.width, h = canvas.height;
+                        const blurLevels = [10, 5, 2, 1, 0.5, 0];
+                        const blur = blurLevels[slider.value];
+                        valueLabel.textContent = fStops[slider.value];
+
+                        ctx.clearRect(0,0,w,h);
+
+                        ctx.save();
+                        ctx.filter = `blur(${blur}px)`;
+                        ctx.drawImage(image, 0, 0, w, h);
+                        ctx.restore();
+                        
+                        ctx.fillStyle = '#f97316'; // Orange block
+                        const blockW = w * 0.3;
+                        const blockH = h * 0.7;
+                        ctx.fillRect(w/2 - blockW/2, h/2 - blockH/2, blockW, blockH);
+                        ctx.strokeStyle = '#ea580c';
+                        ctx.lineWidth = 3;
+                        ctx.strokeRect(w/2 - blockW/2, h/2 - blockH/2, blockW, blockH);
+                    }
+                    
+                    image.onload = draw;
+                    slider.addEventListener('input', draw);
+                },
+                'shutter-canvas': (canvas, ctx) => {
+                    const slider = document.getElementById('shutter-slider');
+                    const valueLabel = document.getElementById('shutter-value');
+                    const speeds = ["1/1000s", "1/250s", "1/60s", "1/15s", "1s"];
+                    let angle = 0;
+
+                    function draw() {
+                        const w = canvas.width, h = canvas.height;
+                        const opacityLevels = [1, 0.8, 0.5, 0.2, 0.1];
+                        const opacity = opacityLevels[slider.value];
+                        valueLabel.textContent = speeds[slider.value];
+
+                        ctx.fillStyle = `rgba(255, 255, 255, ${opacity})`;
+                        ctx.fillRect(0,0,w,h);
+                        
+                        ctx.save();
+                        ctx.translate(w/2, h/2);
+                        ctx.rotate(angle);
+                        ctx.fillStyle = '#1f2937';
+                        ctx.fillRect(-100, -10, 200, 20);
+                        ctx.fillRect(-10, -100, 20, 200);
+                        ctx.restore();
+
+                        angle += 0.1;
+                        requestAnimationFrame(draw);
+                    }
+                    slider.addEventListener('input', () => {
+                         ctx.fillStyle = `rgba(255, 255, 255, 1)`;
+                         ctx.fillRect(0,0,canvas.width,canvas.height);
+                    });
+                    draw();
+                },
+                'iso-canvas': (canvas, ctx) => {
+                    const slider = document.getElementById('iso-slider');
+                    const valueLabel = document.getElementById('iso-value');
+                    const isoValues = [100, 400, 800, 1600, 3200, 6400];
+                    const baseImage = new Image();
+                    baseImage.crossOrigin = "Anonymous";
+                    baseImage.src = 'https://placehold.co/600x400/57534e/e7e5e4?text=Cena+Noturna';
+
+                    function draw() {
+                        if (!baseImage.complete || baseImage.naturalWidth === 0) return;
+                        const w = canvas.width, h = canvas.height;
+                        const noiseLevels = [0, 0.05, 0.1, 0.2, 0.4, 0.7];
+                        const noise = noiseLevels[slider.value];
+                        const brightness = 1 + slider.value * 0.15;
+                        valueLabel.textContent = isoValues[slider.value];
+
+                        ctx.clearRect(0,0,w,h);
+                        ctx.save();
+                        ctx.filter = `brightness(${brightness})`;
+                        ctx.drawImage(baseImage, 0, 0, w, h);
+                        ctx.restore();
+
+                        if (noise > 0) {
+                            const imageData = ctx.getImageData(0, 0, w, h);
+                            const data = imageData.data;
+                            for (let i = 0; i < data.length; i += 4) {
+                                const rand = (0.5 - Math.random()) * 255 * noise;
+                                data[i] += rand;
+                                data[i+1] += rand;
+                                data[i+2] += rand;
+                            }
+                            ctx.putImageData(imageData, 0, 0);
+                        }
+                    }
+                    baseImage.onload = draw;
+                    slider.addEventListener('input', draw);
+                },
+                'focal-length-canvas': (canvas, ctx) => {
+                    const slider = document.getElementById('focal-slider');
+                    const valueLabel = document.getElementById('focal-value');
+                    const focalLengths = ["18mm", "35mm", "50mm", "85mm", "200mm"];
+                    const scales = [0.5, 0.8, 1, 1.5, 3];
+                    
+                    function draw() {
+                        const w = canvas.width, h = canvas.height;
+                        const scale = scales[slider.value];
+                        valueLabel.textContent = focalLengths[slider.value];
+
+                        ctx.clearRect(0,0,w,h);
+                        ctx.fillStyle = '#a7f3d0'; // bg
+                        ctx.fillRect(0,0,w,h);
+
+                        // Background mountain
+                        const bgScale = 1 + (scale - 1) * 0.5; // Compression effect
+                        ctx.fillStyle = '#6b7280';
+                        ctx.beginPath();
+                        ctx.moveTo(w/2 - 150*bgScale, h);
+                        ctx.lineTo(w/2, h - 200*bgScale);
+                        ctx.lineTo(w/2 + 150*bgScale, h);
+                        ctx.closePath();
+                        ctx.fill();
+
+                        // Foreground tree
+                        ctx.fillStyle = '#15803d';
+                        ctx.fillRect(w*0.7 - 5*scale, h - 100*scale, 10*scale, 100*scale);
+                        ctx.beginPath();
+                        ctx.arc(w*0.7, h - 100*scale, 30*scale, 0, 2*Math.PI);
+                        ctx.fill();
+                    }
+                    slider.addEventListener('input', draw);
+                    draw();
+                },
+                'thirds-canvas': (canvas, ctx) => {
+                    const toggleBtn = document.getElementById('toggle-thirds-grid');
+                    let gridVisible = false;
+
+                    function draw() {
+                        const w = canvas.width = canvas.parentElement.clientWidth;
+                        const h = canvas.height = canvas.parentElement.clientHeight;
+                        ctx.clearRect(0,0,w,h);
+                        if (gridVisible) {
+                            ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+                            ctx.lineWidth = 1;
+                            ctx.beginPath();
+                            ctx.moveTo(w/3, 0); ctx.lineTo(w/3, h);
+                            ctx.moveTo(2*w/3, 0); ctx.lineTo(2*w/3, h);
+                            ctx.moveTo(0, h/3); ctx.lineTo(w, h/3);
+                            ctx.moveTo(0, 2*h/3); ctx.lineTo(w, 2*h/3);
+                            ctx.stroke();
+                        }
+                    }
+                    toggleBtn.addEventListener('click', () => {
+                        gridVisible = !gridVisible;
+                        draw();
+                    });
+                    
+                    const img = document.getElementById('composition-img');
+                    if (img.complete) {
+                        draw();
+                    } else {
+                        img.onload = draw;
+                    }
+                    window.addEventListener('resize', draw);
+                },
+                'editing-canvas': (canvas, ctx) => {
+                    const exposureSlider = document.getElementById('edit-exposure');
+                    const contrastSlider = document.getElementById('edit-contrast');
+                    const saturationSlider = document.getElementById('edit-saturation');
+                    const image = new Image();
+                    image.crossOrigin = "Anonymous";
+                    image.src = 'https://placehold.co/600x400/78716c/e7e5e4?text=Foto+Original';
+
+                    function draw() {
+                        if (!image.complete || image.naturalWidth === 0) return;
+                        const w = canvas.width, h = canvas.height;
+                        const exposure = 1 + parseInt(exposureSlider.value) / 100;
+                        const contrast = 100 + parseInt(contrastSlider.value);
+                        const saturation = 100 + parseInt(saturationSlider.value);
+                        
+                        ctx.clearRect(0,0,w,h);
+                        ctx.filter = `brightness(${exposure}) contrast(${contrast}%) saturate(${saturation}%)`;
+                        ctx.drawImage(image, 0, 0, w, h);
+                    }
+                    image.onload = draw;
+                    exposureSlider.addEventListener('input', draw);
+                    contrastSlider.addEventListener('input', draw);
+                    saturationSlider.addEventListener('input', draw);
+                }
+            };
+            
+            // --- QUIZ LOGIC ---
+            const quizContainer = document.getElementById('quiz-container');
+            const resetQuizBtn = document.getElementById('reset-quiz-btn');
+            const allQuestions = [
+                { q: "Para obter um fundo bem desfocado (pouca profundidade de campo), qual abertura você deve usar?", o: ["f/16", "f/1.8", "f/8"], a: "f/1.8" },
+                { q: "Qual configuração é ideal para congelar o movimento de um carro em alta velocidade?", o: ["Velocidade 1/30s", "Velocidade 2s", "Velocidade 1/1000s"], a: "Velocidade 1/1000s" },
+                { q: "Você está fotografando em uma igreja escura e não pode usar flash. O que você deve aumentar para obter uma foto clara?", o: ["Abertura para f/22", "Velocidade para 1/2000s", "ISO para 3200"], a: "ISO para 3200" },
+                { q: "Um número f/ baixo como f/2 significa que a abertura da lente está...", o: ["Muito aberta", "Muito fechada", "Média"], a: "Muito aberta" },
+                { q: "Para criar o efeito 'véu de noiva' em uma cachoeira, você precisa de uma velocidade do obturador...", o: ["Alta (ex: 1/500s)", "Baixa (ex: 1s)", "Média (ex: 1/125s)"], a: "Baixa (ex: 1s)" },
+                { q: "Qual é a principal desvantagem de usar um ISO muito alto?", o: ["A foto fica muito escura", "Aumenta o ruído/grão na imagem", "Diminui a profundidade de campo"], a: "Aumenta o ruído/grão na imagem" },
+                { q: "Qual distância focal é considerada 'teleobjetiva', ideal para fotografar animais selvagens à distância?", o: ["24mm", "50mm", "300mm"], a: "300mm" },
+                { q: "Na Regra dos Terços, onde é ideal posicionar os pontos de interesse?", o: ["Exatamente no centro da foto", "Nas bordas da imagem", "Nas interseções das linhas imaginárias"], a: "Nas interseções das linhas imaginárias" },
+                { q: "O que significa o modo 'A' ou 'Av' no seletor da sua câmera?", o: ["Modo Automático", "Prioridade de Abertura", "Modo de Vídeo (Action)"], a: "Prioridade de Abertura" },
+                { q: "Qual FPS é mais indicado se você pretende criar um vídeo em câmera lenta (slow motion)?", o: ["24 FPS", "30 FPS", "120 FPS"], a: "120 FPS" },
+                { q: "Se você aumentar a abertura de f/4 para f/2.8, você está...", o: ["Deixando entrar mais luz", "Deixando entrar menos luz", "Aumentando a profundidade de campo"], a: "Deixando entrar mais luz" },
+                { q: "Uma lente 'grande-angular' (ex: 16mm) é ideal para qual tipo de fotografia?", o: ["Retratos de close-up", "Paisagens amplas", "Fotografia de pássaros"], a: "Paisagens amplas" }
+            ];
+            let correctlyAnsweredIndices = [];
+            let currentQuizQuestions = [];
+
+            function buildQuiz(forceRetry = false) {
+                quizContainer.innerHTML = '';
+                resetQuizBtn.classList.add('hidden');
+                
+                if (!forceRetry) {
+                    const availableQuestions = allQuestions.map((_, i) => i).filter(i => !correctlyAnsweredIndices.includes(i));
+                    
+                    if (availableQuestions.length < 3) {
+                        quizContainer.innerHTML = `<p class="text-center font-bold text-xl">Parabéns! Você completou todas as perguntas. O quiz será reiniciado.</p>`;
+                        correctlyAnsweredIndices = [];
+                        resetQuizBtn.textContent = 'Recomeçar Quiz';
+                        resetQuizBtn.classList.remove('hidden');
+                        return;
+                    }
+
+                    // Shuffle and pick 3
+                    currentQuizQuestions = availableQuestions.sort(() => 0.5 - Math.random()).slice(0, 3).map(i => allQuestions[i]);
+                }
+
+                let score = 0;
+                currentQuizQuestions.forEach((q, index) => {
+                    const questionEl = document.createElement('div');
+                    // Shuffle options
+                    const shuffledOptions = [...q.o].sort(() => 0.5 - Math.random());
+                    let optionsHTML = '';
+                    shuffledOptions.forEach(opt => {
+                        optionsHTML += `<button class="quiz-option w-full text-left p-3 border-2 rounded-lg" data-question-index="${index}">${opt}</button>`;
+                    });
+
+                    questionEl.innerHTML = `
+                        <p class="font-semibold mb-3">${index + 1}. ${q.q}</p>
+                        <div class="space-y-2">${optionsHTML}</div>
+                    `;
+                    quizContainer.appendChild(questionEl);
+                });
+            }
+
+            quizContainer.addEventListener('click', function(e) {
+                if (e.target.classList.contains('quiz-option')) {
+                    const selectedBtn = e.target;
+                    const questionIndex = parseInt(selectedBtn.dataset.questionIndex);
+                    const questionData = currentQuizQuestions[questionIndex];
+                    const options = quizContainer.querySelectorAll(`[data-question-index="${questionIndex}"]`);
+
+                    options.forEach(opt => {
+                        opt.disabled = true;
+                        if (opt.textContent === questionData.a) {
+                            opt.classList.add('correct');
+                        }
+                    });
+
+                    if (selectedBtn.textContent !== questionData.a) {
+                        selectedBtn.classList.add('incorrect');
+                    }
+                    
+                    const allAnswered = quizContainer.querySelectorAll('button:disabled').length === currentQuizQuestions.length * currentQuizQuestions[0].o.length;
+                    if (allAnswered) {
+                        let correctCount = 0;
+                        quizContainer.querySelectorAll('.correct:disabled').forEach(btn => {
+                           if (!btn.classList.contains('incorrect')) correctCount++;
+                        });
+
+
+                        let resultEl = document.createElement('p');
+                        resultEl.className = 'text-center font-bold text-xl mt-6';
+                        resultEl.textContent = `Você acertou ${correctCount} de ${currentQuizQuestions.length}!`;
+                        quizContainer.appendChild(resultEl);
+                        
+                        resetQuizBtn.classList.remove('hidden');
+                        if (correctCount === currentQuizQuestions.length) {
+                             resetQuizBtn.textContent = 'Próximo Quiz';
+                        } else {
+                             resetQuizBtn.textContent = 'Tentar Novamente';
+                        }
+                    }
+                }
+            });
+            
+            resetQuizBtn.addEventListener('click', () => {
+                if (resetQuizBtn.textContent === 'Tentar Novamente') {
+                    buildQuiz(true);
+                } else {
+                    if (resetQuizBtn.textContent === 'Próximo Quiz') {
+                         const correctIndices = currentQuizQuestions.map(q => allQuestions.indexOf(q));
+                         correctlyAnsweredIndices.push(...correctIndices);
+                    }
+                    buildQuiz(false);
+                }
+            });
+            
+            buildQuiz();
+
+            updateContent(window.location.hash);
+        });
+    </script>
+</body>
+</html>
